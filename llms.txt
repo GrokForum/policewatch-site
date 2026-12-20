@@ -1,0 +1,26 @@
+# PoliceWatch SA
+
+> A fact-first record of the South African Police Service as an institution: leadership and oversight, stations and satellite stations, official firearms stolen or lost, the vehicle fleet by province, and crime and detection performance.
+
+Status: DRAFT (not indexed; robots.txt Disallow: /; noindex, nofollow)
+Software: AGPL-3.0. Data and text: CC BY-SA 4.0. Closed or proprietary use requires a written agreement (see COMMERCIAL.md). Official and third-party source material remains under its own terms.
+Static HTML with no JavaScript. Drafts are labelled.
+Contact: privacy@grokforum.site
+
+## Pages
+
+- [Home](https://policewatch.grokforum.site/)
+- [Stations](https://policewatch.grokforum.site/stations/)
+- [Firearms](https://policewatch.grokforum.site/firearms/)
+- [Fleet](https://policewatch.grokforum.site/fleet/)
+- [Performance](https://policewatch.grokforum.site/performance/)
+- [Oversight](https://policewatch.grokforum.site/oversight/)
+- [Leadership](https://policewatch.grokforum.site/leadership/)
+- [Method and labels](https://policewatch.grokforum.site/method/)
+- [Privacy notice](https://policewatch.grokforum.site/privacy/)
+
+## Machine-readable
+
+- [Sitemap](https://policewatch.grokforum.site/sitemap.xml)
+- [Site manifest](https://policewatch.grokforum.site/manifest.json)
+- [Shared SA geography key: SAPS crosswalk schema](https://watch.grokforum.site/data/v1/geo/sa_geo_saps_crosswalk.schema.json)

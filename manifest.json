@@ -1,0 +1,85 @@
+{
+  "schema": "policewatch.manifest/v1",
+  "site_id": "policewatch-sa",
+  "name": "PoliceWatch SA",
+  "status": "DRAFT",
+  "data_as_of": "2026-12-19",
+  "cadence_days": 92,
+  "indexable": false,
+  "methodology_url": "https://policewatch.grokforum.site/method/",
+  "privacy_url": "https://policewatch.grokforum.site/privacy/",
+  "sitemap_url": "https://policewatch.grokforum.site/sitemap.xml",
+  "llms_url": "https://policewatch.grokforum.site/llms.txt",
+  "licence_code": "AGPL-3.0",
+  "licence_data": "CC BY-SA 4.0",
+  "contact": "privacy@grokforum.site",
+  "geo_ref": {
+    "tag": "geo-v1.0.0",
+    "commit_sha": "5174759ec5e18638d671f523521a4ebffddc5503",
+    "mdb_vintage": "2021",
+    "saps_crosswalk_schema_url": "https://watch.grokforum.site/data/v1/geo/sa_geo_saps_crosswalk.schema.json",
+    "lock_file": "geo-ref.lock.json"
+  },
+  "datasets": [
+    {
+      "id": "sources",
+      "title": "Source register",
+      "file": "data/sources.json",
+      "sha256": "16bb1f97271f4a7e8442cf9bb1237f739e46bf9ed2d675a9991eaf339f5d7f6f",
+      "published_in_site": false
+    },
+    {
+      "id": "stations",
+      "title": "Police station master list",
+      "file": "data/stations.json",
+      "sha256": "44dfecd94f5439fd051c03d0403c75dd904337099db9acadf11f2927ca6fb97a",
+      "published_in_site": false
+    },
+    {
+      "id": "satellites",
+      "title": "Designated satellite police stations",
+      "file": "data/satellites.json",
+      "sha256": "efefc48fa9aac0cf816c05306e72d5e5c0667de6141d996b28be7c003f270fb9",
+      "published_in_site": false
+    },
+    {
+      "id": "firearm_losses",
+      "title": "Official SAPS firearms stolen or lost, by station and financial year",
+      "file": "data/firearm_losses.json",
+      "sha256": "f27c05a4aa37cc732e378f841de3a0a374319fd12b0e1a1c4171aff260b2b836",
+      "published_in_site": false
+    },
+    {
+      "id": "fleet_provinces",
+      "title": "SAPS vehicle fleet by province",
+      "file": "data/fleet_provinces.json",
+      "sha256": "a448dd6ef9b3683dcc1cee0a465a13d3b48aa7a0a8014e4e1558c62b4cb310da",
+      "published_in_site": false
+    },
+    {
+      "id": "performance",
+      "title": "Murders, detection rate and targets",
+      "file": "data/performance.json",
+      "sha256": "e5c1c05193458dd0774b84eb1961a315c224bf7c3cbda718db23a9b5d5a7db50",
+      "published_in_site": false
+    },
+    {
+      "id": "oversight_timeline",
+      "title": "Madlanga Commission and Parliament ad hoc committee timeline",
+      "file": "data/oversight_timeline.json",
+      "sha256": "e8dc55265236a4acc30c4e623165a0e0b706f37f22c39f321e564d9e2698c2de",
+      "published_in_site": false
+    },
+    {
+      "id": "leadership",
+      "title": "SAPS and police ministry leadership status",
+      "file": "data/leadership.json",
+      "sha256": "46300ed70af800d217779c0a3f4c60e39a7bf22ca19ad8f50ffae1fbbf87ee7e",
+      "published_in_site": false
+    }
+  ],
+  "notes": [
+    "Raw data files stay in the repository and are not published in the draft site.",
+    "Station-level crime counts are reused from CrimeWatch SA."
+  ]
+}
