@@ -3,7 +3,7 @@
   "site_id": "policewatch-sa",
   "name": "PoliceWatch SA",
   "status": "DRAFT",
-  "data_as_of": "2026-12-19",
+  "data_as_of": "2026-12-27",
   "cadence_days": 92,
   "indexable": false,
   "methodology_url": "https://policewatch.grokforum.site/method/",
@@ -75,6 +75,27 @@
       "title": "SAPS and police ministry leadership status",
       "file": "data/leadership.json",
       "sha256": "46300ed70af800d217779c0a3f4c60e39a7bf22ca19ad8f50ffae1fbbf87ee7e",
+      "published_in_site": false
+    },
+    {
+      "id": "ipid_oversight",
+      "title": "IPID 2025/26 oversight statistics (Annual Report, Vote 24)",
+      "file": "data/ipid_oversight.json",
+      "sha256": "020e0f09991c4890335abbd88721da3051b28ec736c3dd571ab78c291f0de259",
+      "published_in_site": false
+    },
+    {
+      "id": "station_scorecard",
+      "title": "Station scorecard pilot: top-30 murder stations joined with firearm losses and satellites",
+      "file": "data/station_scorecard.json",
+      "sha256": "e5530318d5441f0010f0f7718cde9369df82e1e6aef45c0f030b890fef204b69",
+      "published_in_site": false
+    },
+    {
+      "id": "politician_links",
+      "title": "Police-politician link feed for PoliticianWatch SA",
+      "file": "data/politician_links.json",
+      "sha256": "ed45ffb4a5cf05fe464a7143416e6915262a5db84d68cfc4ed5d4b39e2eedba5",
       "published_in_site": false
     }
   ],

@@ -2,38 +2,46 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://policewatch.grokforum.site/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://policewatch.grokforum.site/stations/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://policewatch.grokforum.site/firearms/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://policewatch.grokforum.site/fleet/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://policewatch.grokforum.site/performance/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://policewatch.grokforum.site/scorecard/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://policewatch.grokforum.site/ipid/</loc>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://policewatch.grokforum.site/oversight/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://policewatch.grokforum.site/leadership/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://policewatch.grokforum.site/method/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://policewatch.grokforum.site/privacy/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
 </urlset>

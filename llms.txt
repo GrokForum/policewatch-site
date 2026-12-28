@@ -14,6 +14,8 @@ Contact: privacy@grokforum.site
 - [Firearms](https://policewatch.grokforum.site/firearms/)
 - [Fleet](https://policewatch.grokforum.site/fleet/)
 - [Performance](https://policewatch.grokforum.site/performance/)
+- [Station scorecard](https://policewatch.grokforum.site/scorecard/)
+- [IPID oversight](https://policewatch.grokforum.site/ipid/)
 - [Oversight](https://policewatch.grokforum.site/oversight/)
 - [Leadership](https://policewatch.grokforum.site/leadership/)
 - [Method and labels](https://policewatch.grokforum.site/method/)
