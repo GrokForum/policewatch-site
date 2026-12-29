@@ -1,0 +1,283 @@
+# RFC-009: check pull requests from a fresh checkout.
+# This workflow only reads repository contents and never deploys.
+name: Pull request check
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-check-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: pr-check / build-and-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      CI: "true"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check that local-only files are absent
+        shell: bash
+        run: |
+          set -euo pipefail
+          found=$(find . -path ./.git -prune -o \( -iname '*.local.*' -o -iname '*.env' -o -iname '.env.*' -o -iname 'drafts-local' -o -iname '*private-evidence*' -o -iname '*private_evidence*' -o -iname '*private evidence*' -o -iname '*.pem' -o -iname '*.key' -o -iname 'secrets' -o -path ./raw -o -path ./logs \) -print)
+          if [ -n "$found" ]; then
+            echo "Unexpected local-only files in the checkout:"
+            echo "$found"
+            exit 1
+          fi
+          echo "No local-only files found."
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      - name: Validate static site and test the checks
+        shell: bash
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          import shutil
+          import sys
+          import tempfile
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          HOST_FILES = {"CNAME", "robots.txt", "llms.txt", "manifest.json", "sitemap.xml", "_config.yml"}
+          HIDDEN = {"template", "noscript", "script", "style", "textarea", "iframe", "noframes"}
+          VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
+          EXPECTED_CONFIG = "# Keep repository change records off the published site.\nexclude:\n  - changes/\n  - Gemfile\n  - Gemfile.lock\n  - node_modules\n  - vendor/bundle/\n  - vendor/cache/\n  - vendor/gems/\n  - vendor/ruby/\n"
+
+
+          class Page(HTMLParser):
+              def __init__(self):
+                  super().__init__(convert_charrefs=True)
+                  self.stack = []
+                  self.seen_body = False
+                  self.head_closed = False
+                  self.robots = []
+                  self.drafts = []
+                  self.current = None
+
+              def handle_starttag(self, tag, attrs):
+                  a = {k.lower(): (v or "") for k, v in attrs}
+                  tags = [t for t, _ in self.stack]
+                  if tag == "body":
+                      self.seen_body = True
+                  style = re.sub(r"\s+", "", a.get("style", "").lower())
+                  hidden = (
+                      any(h for _, h in self.stack)
+                      or tag in HIDDEN
+                      or "hidden" in a
+                      or "display:none" in style
+                      or "visibility:hidden" in style
+                  )
+                  if tag == "meta" and a.get("name", "").strip().lower() == "robots":
+                      effective = "head" in tags and not self.seen_body and not self.head_closed and not hidden
+                      self.robots.append((a.get("content", ""), effective))
+                  if tag in VOID:
+                      return
+                  self.stack.append((tag, hidden))
+                  if tag == "div" and "draft" in a.get("class", "").split() and not hidden and self.current is None:
+                      self.current = [len(self.stack), []]
+
+              def handle_startendtag(self, tag, attrs):
+                  self.handle_starttag(tag, attrs)
+                  if tag not in VOID:
+                      self.handle_endtag(tag)
+
+              def handle_endtag(self, tag):
+                  tags = [t for t, _ in self.stack]
+                  if tag not in tags:
+                      return
+                  index = len(tags) - 1 - tags[::-1].index(tag)
+                  if "head" in tags[index:]:
+                      self.head_closed = True
+                  if self.current is not None and index < self.current[0]:
+                      self.drafts.append(" ".join("".join(self.current[1]).split()))
+                      self.current = None
+                  del self.stack[index:]
+
+              def handle_data(self, data):
+                  if self.current is not None and not any(h for _, h in self.stack):
+                      self.current[1].append(data)
+
+
+          def check_page(text):
+              p = Page()
+              p.feed(text)
+              p.close()
+              errors = []
+              effective = [c for c, ok in p.robots if ok]
+              if not effective:
+                  errors.append("no effective noindex robots meta in head")
+              for c in effective:
+                  if [x.strip().lower() for x in c.split(",")] != ["noindex", "nofollow"]:
+                      errors.append("robots meta is not 'noindex, nofollow'")
+              for c, ok in p.robots:
+                  if not ok and "index" in [x.strip().lower() for x in c.split(",")]:
+                      errors.append("an indexable robots meta is present")
+              if not any(d.upper().startswith("DRAFT") for d in p.drafts):
+                  errors.append("visible DRAFT banner missing")
+              if re.search(r"http-equiv\s*=\s*[\"']?refresh", text, re.I):
+                  errors.append("meta refresh present")
+              return errors
+
+
+          def allowed(rel):
+              p = Path(rel)
+              parts = p.parts
+              if len(parts) == 1 and rel in HOST_FILES:
+                  return True
+              if parts[0] == ".github":
+                  if rel == ".github/CODEOWNERS":
+                      return True
+                  return len(parts) == 3 and parts[1] == "workflows" and p.suffix in {".yml", ".yaml"}
+              if parts[0] == "changes":
+                  return len(parts) == 2 and p.suffix == ".md"
+              if any(part.startswith(".") for part in parts):
+                  return False
+              if parts[0] == "assets":
+                  return p.suffix.lower() in {".css", ".svg", ".png", ".jpg", ".jpeg", ".webp", ".ico"}
+              return p.suffix.lower() in {".html", ".htm"}
+
+
+          def validate(root):
+              errors = []
+              files = []
+
+              def walk_error(exc):
+                  errors.append("cannot read directory: " + str(exc))
+
+              for base, dirs, names in os.walk(root, onerror=walk_error):
+                  if Path(base) == root:
+                      dirs[:] = [d for d in dirs if d != ".git"]
+                      names = [n for n in names if n != ".git"]
+                  for d in list(dirs):
+                      path = Path(base) / d
+                      if path.is_symlink():
+                          errors.append(f"{path.relative_to(root).as_posix()}: symbolic link")
+                          dirs.remove(d)
+                  for n in names:
+                      path = Path(base) / n
+                      rel = path.relative_to(root).as_posix()
+                      if path.is_symlink() or not path.is_file():
+                          errors.append(f"{rel}: symbolic link or non-regular file")
+                      elif not allowed(rel):
+                          errors.append(f"{rel}: unexpected file")
+                      else:
+                          files.append(rel)
+
+              def read(rel):
+                  path = root / rel
+                  if rel not in files:
+                      errors.append(f"{rel}: required file missing")
+                      return None
+                  try:
+                      return path.read_text(encoding="utf-8")
+                  except (OSError, UnicodeError):
+                      errors.append(f"{rel}: unreadable file")
+                      return None
+
+              cname = read("CNAME")
+              if cname is not None and cname.strip() != "policewatch.grokforum.site":
+                  errors.append("CNAME: does not name policewatch.grokforum.site")
+              robots = read("robots.txt")
+              if robots is not None and robots.strip() != "User-agent: *\nDisallow: /":
+                  errors.append("robots.txt: must disallow all crawling")
+              config = read("_config.yml")
+              if config is not None and config != EXPECTED_CONFIG:
+                  errors.append("_config.yml: change records must stay off the published site")
+              manifest = read("manifest.json")
+              if manifest is not None:
+                  try:
+                      json.loads(manifest)
+                  except ValueError:
+                      errors.append("manifest.json: invalid JSON")
+
+              pages = sorted(f for f in files if Path(f).suffix.lower() in {".html", ".htm"})
+              if "index.html" not in pages:
+                  errors.append("index.html: required page missing")
+              for rel in pages:
+                  text = read(rel)
+                  if text is not None:
+                      errors.extend(f"{rel}: {e}" for e in check_page(text))
+              return errors, len(pages)
+
+
+          def self_test(root):
+              # Exercise each static check against a temporary copy.
+              def remove(rel):
+                  return lambda p: (p / rel).unlink()
+
+              def write(rel, content):
+                  def change(p):
+                      target = p / rel
+                      target.parent.mkdir(parents=True, exist_ok=True)
+                      target.write_text(content, encoding="utf-8")
+                  return change
+
+              meta = '<meta name="robots" content="noindex, nofollow">'
+
+              def edit_index(fn):
+                  def change(p):
+                      target = p / "index.html"
+                      target.write_text(fn(target.read_text(encoding="utf-8")), encoding="utf-8")
+                  return change
+
+              cases = [
+                  ("missing CNAME", remove("CNAME"), "CNAME"),
+                  ("wrong CNAME", write("CNAME", "example.org\n"), "CNAME"),
+                  ("missing robots.txt", remove("robots.txt"), "robots.txt"),
+                  ("open robots.txt", write("robots.txt", "User-agent: *\nAllow: /\n"), "robots.txt"),
+                  ("missing noindex", edit_index(lambda t: t.replace(meta, "")), "no effective noindex"),
+                  ("commented noindex", edit_index(lambda t: t.replace(meta, "<!--" + meta + "-->")), "no effective noindex"),
+                  ("indexable", edit_index(lambda t: t.replace(meta, '<meta name="robots" content="index, follow">')), "robots meta"),
+                  ("missing banner", edit_index(lambda t: t.replace('class="draft"', 'class="other"')), "DRAFT banner"),
+                  ("hidden banner", edit_index(lambda t: t.replace('<div class="draft"', '<div hidden class="draft"')), "DRAFT banner"),
+                  ("unexpected file", write("notes.txt", "test"), "unexpected file"),
+                  ("local-only file", write("copy.local.json", "{}"), "unexpected file"),
+                  ("missing config", remove("_config.yml"), "_config.yml"),
+                  ("empty config", write("_config.yml", ""), "_config.yml"),
+                  ("missing home page", remove("index.html"), "index.html"),
+                  ("symbolic link", lambda p: (p / "link.html").symlink_to("index.html"), "symbolic link"),
+              ]
+              for label, change, expected in cases:
+                  with tempfile.TemporaryDirectory() as tmp:
+                      copy = Path(tmp) / "site"
+                      shutil.copytree(root, copy, symlinks=True, ignore=lambda d, names: [".git"] if Path(d) == root else [])
+                      change(copy)
+                      errors, _ = validate(copy)
+                      if not any(expected in e for e in errors):
+                          raise SystemExit(f"Self-test failed: {label} was not rejected")
+              print(f"Self-tests passed: {len(cases)}")
+
+
+          def main():
+              root = Path(".").resolve()
+              errors, count = validate(root)
+              if errors:
+                  for e in errors:
+                      print("FAIL", e)
+                  return 1
+              print(f"PASS static site ({count} HTML pages)")
+              self_test(root)
+              return 0
+
+
+          sys.exit(main())
+          PY
