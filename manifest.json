@@ -67,14 +67,14 @@
       "id": "oversight_timeline",
       "title": "Madlanga Commission and Parliament ad hoc committee timeline",
       "file": "data/oversight_timeline.json",
-      "sha256": "e8dc55265236a4acc30c4e623165a0e0b706f37f22c39f321e564d9e2698c2de",
+      "sha256": "32fc6b609712f02a3e2cab9ac2989ba8ece36011e1e91020ca52a4ea614e274d",
       "published_in_site": false
     },
     {
       "id": "leadership",
       "title": "SAPS and police ministry leadership status",
       "file": "data/leadership.json",
-      "sha256": "46300ed70af800d217779c0a3f4c60e39a7bf22ca19ad8f50ffae1fbbf87ee7e",
+      "sha256": "eb6f50c9b553c02f1a7a1fcc2b5184b4d0e686117f69b08ea7ecf5c0698b0b70",
       "published_in_site": false
     },
     {
@@ -95,7 +95,7 @@
       "id": "politician_links",
       "title": "Police-politician link feed for PoliticianWatch SA",
       "file": "data/politician_links.json",
-      "sha256": "ed45ffb4a5cf05fe464a7143416e6915262a5db84d68cfc4ed5d4b39e2eedba5",
+      "sha256": "e1f65f353888a590ac646746981d57cd0fff81ff2160c26c0ebb790d1ed619d0",
       "published_in_site": false
     }
   ],
